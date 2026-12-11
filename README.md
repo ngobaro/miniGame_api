@@ -1,6 +1,6 @@
 # Party Animals Web – Backend (Colyseus)
 
-Server multiplayer cho bộ mini-game, **1–10 người/phòng** (có bot). Node.js + TypeScript + Colyseus 0.15.
+Server multiplayer cho bộ **11 mini-game**, **1–10 người/phòng** (có bot). Mỗi trận bốc ngẫu nhiên 5 game. Node.js + TypeScript + Colyseus 0.15.
 Server là **authoritative**: client chỉ gửi input, mọi thứ (vị trí, va chạm, điểm) do server tính.
 
 ## Chạy local
@@ -25,7 +25,12 @@ src/
     ├── MushroomGame.ts    # Nhặt nấm (đỏ +1, vàng +3, tím -2)
     ├── PaintGame.ts       # Sơn sàn (lưới 12×12)
     ├── TilesGame.ts       # Sàn gạch rớt (lưới 10×10)
-    └── BasketGame.ts      # Ném bóng rổ (gần 2đ, xa ≥7m 3đ)
+    ├── BasketGame.ts      # Ném bóng rổ (gần 2đ, xa ≥7m 3đ)
+    ├── HillGame.ts        # Chiếm đồi (vòng sáng di chuyển, đông người chia điểm)
+    ├── MeteorGame.ts      # Mưa thiên thạch (né vòng đỏ, sóng xung kích hất văng)
+    ├── TagGame.ts         # Đuổi bắt (quỷ 😈 truyền cho người khác)
+    ├── ColorsGame.ts      # Đổi màu sàn (chạy tới ô đúng màu)
+    └── SweeperGame.ts     # Thanh quét khổng lồ (nhảy qua thanh xoay)
 ```
 
 ## Luồng của một phòng
