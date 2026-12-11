@@ -228,7 +228,7 @@ export class GameRoom extends Room<GameState> implements Host {
     s.round++;
     s.entities.clear();
     s.tiles.clear();
-    s.gridW = 0; s.gridH = 0; s.tileSize = 0; s.aux = 0;
+    s.gridW = 0; s.gridH = 0; s.tileSize = 0; s.aux = 0; s.aux2 = 0;
 
     for (const p of this.players()) {
       p.isAlive = true; p.score = 0; p.carrying = 0; p.finished = false; p.rank = 0;
@@ -330,7 +330,7 @@ export class GameRoom extends Room<GameState> implements Host {
     this.game = null;
     s.entities.clear();
     s.tiles.clear();
-    s.gridW = 0; s.gridH = 0; s.tileSize = 0; s.aux = 0;
+    s.gridW = 0; s.gridH = 0; s.tileSize = 0; s.aux = 0; s.aux2 = 0;
     s.phase = "lobby";
     s.gameId = "lobby";
     s.round = 0; s.timer = 0; s.duration = 0;
@@ -413,7 +413,7 @@ export class GameRoom extends Room<GameState> implements Host {
         const len = Math.hypot(ix, iz);
         if (len > 1) { ix /= len; iz /= len; }
       }
-      const mul = b.boost > 0 ? 1.6 : 1;
+      const mul = (b.boost > 0 ? 1.6 : 1) * (this.game?.speedMul?.(p) ?? 1);
       p.x += (ix * MOVE_SPEED * mul + b.kx) * dt;
       p.z += (iz * MOVE_SPEED * mul + b.kz) * dt;
       if (Math.hypot(ix, iz) > 0.05) p.rotationY = Math.atan2(ix, iz);

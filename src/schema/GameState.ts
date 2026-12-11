@@ -61,5 +61,6 @@ export class GameState extends Schema {
   @type("number") tileSize: number = 0;
 
   @type("number") aux: number = 0; // số phụ (ví dụ: thời gian ngòi bom)
+  @type("number") aux2: number = 0; // số phụ thứ hai (ví dụ: đếm ngược đổi màu sàn)
   @type("boolean") walls: boolean = true; // có tường chắn quanh sàn không (false = bị đẩy ra mép là rơi)
 }

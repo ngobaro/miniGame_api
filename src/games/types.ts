@@ -47,6 +47,7 @@ export interface MiniGame {
   onShoved?(target: Player, by: Player): void;
   onFall?(p: Player): void;
   collides?(p: Player): boolean;
+  speedMul?(p: Player): number;           // hệ số tốc độ riêng của người chơi
 }
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
