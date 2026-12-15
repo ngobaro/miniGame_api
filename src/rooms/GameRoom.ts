@@ -3,7 +3,7 @@ import { Entity, GameState, Player } from "../schema/GameState";
 import { Body, BotGoal, Host, MiniGame, r1, rnd, shuffle } from "../games/types";
 import { GAME_IDS, createGame } from "../games";
 import {
-  CHAR_COUNT, CHAR_NAMES, FALL_Y, GROUND_Y, MAX_PLAYERS, PLAYER_RADIUS, POINTS, TOTAL_ROUNDS,
+  CHAR_COUNT, CHAR_NAMES, DEFAULT_ROUNDS, FALL_Y, GROUND_Y, MAX_PLAYERS, PLAYER_RADIUS, POINTS, ROUND_OPTIONS,
 } from "../constants";
 
 interface Input { x: number; z: number; jump: boolean; action: boolean }
@@ -42,6 +42,7 @@ export class GameRoom extends Room<GameState> implements Host {
     if (process.env.ALLOW_DEBUG && typeof options?.games === "string") {
       this.debugGames = options.games.split(",").filter((g: string) => GAME_IDS.includes(g));
     }
+    this.applyConfig(options?.rounds, options?.plan);
     this.setLobbyBounds();
 
     this.onMessage("input", (client, msg) => {
@@ -59,15 +60,23 @@ export class GameRoom extends Room<GameState> implements Host {
       p.charId = this.clamp(Math.floor(Number(msg?.charId) || 0), 0, CHAR_COUNT - 1);
     });
 
+    // chủ phòng đổi thiết lập trận: { rounds: 3|5|7, plan: string[] }
+    this.onMessage("setConfig", (client, msg) => {
+      if (client.sessionId === this.state.hostId && this.state.phase === "lobby") {
+        this.applyConfig(msg?.rounds, msg?.plan);
+      }
+    });
+
     this.onMessage("start", (client) => {
       if (client.sessionId === this.state.hostId && this.state.phase === "lobby") this.startMatch();
     });
 
-    this.onMessage("addBot", (client) => {
-      if (client.sessionId === this.state.hostId && this.state.phase === "lobby") this.addBot();
+    // ai trong phòng cũng thêm/bớt bot được (chỉ khi đang ở phòng chờ)
+    this.onMessage("addBot", () => {
+      if (this.state.phase === "lobby") this.addBot();
     });
-    this.onMessage("removeBot", (client) => {
-      if (client.sessionId !== this.state.hostId || this.state.phase !== "lobby") return;
+    this.onMessage("removeBot", () => {
+      if (this.state.phase !== "lobby") return;
       const bots = this.players().filter((p) => p.isBot);
       if (bots.length) this.removePlayer(bots[bots.length - 1].sessionId);
     });
@@ -209,13 +218,32 @@ export class GameRoom extends Room<GameState> implements Host {
 
   // ============================================================ luồng trận đấu
 
+  /** Số game (3/5/7) + các game đã chọn theo thứ tự; phần còn thiếu sẽ random khi bắt đầu */
+  private applyConfig(rounds: any, plan: any) {
+    const r = ROUND_OPTIONS.includes(Number(rounds)) ? Number(rounds) : DEFAULT_ROUNDS;
+    const ids: string[] = Array.isArray(plan)
+      ? plan.filter((g: any) => typeof g === "string" && GAME_IDS.includes(g))
+      : [];
+    const uniq = [...new Set(ids)].slice(0, r);
+    this.state.planRounds = r;
+    this.state.plan.clear();
+    uniq.forEach((g) => this.state.plan.push(g));
+  }
+
   private startMatch() {
-    let n = this.state.players.size;
-    while (n < 4) { this.addBot(); n++; }   // chơi một mình thì tự thêm bot
+    // Chỉ khi phòng có đúng 1 người mới tự thêm 1 bot (cần tối thiểu 2 người để chơi).
+    // Từ 2 người trở lên thì giữ nguyên, không tự thêm bot.
+    if (this.state.players.size < 2) this.addBot();
     if (this.state.players.size < 2) return;
 
     this.lock();
-    const ids = this.debugGames?.length ? this.debugGames : shuffle(GAME_IDS).slice(0, TOTAL_ROUNDS);
+    let ids: string[];
+    if (this.debugGames?.length) ids = this.debugGames;
+    else {
+      const chosen = this.state.plan.toArray();
+      const rest = shuffle(GAME_IDS.filter((g) => !chosen.includes(g)));
+      ids = [...chosen, ...rest].slice(0, this.state.planRounds);
+    }
     this.queue = ids;
     this.state.totalRounds = ids.length;
     this.state.round = 0;

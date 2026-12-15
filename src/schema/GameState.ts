@@ -47,6 +47,8 @@ export class GameState extends Schema {
   @type("number") timer: number = 0;       // giây còn lại của giai đoạn hiện tại
   @type("number") duration: number = 0;    // tổng thời gian của vòng đang chơi
   @type("string") hostId: string = "";
+  @type("number") planRounds: number = 5;          // số game của trận: 3 / 5 / 7
+  @type(["string"]) plan = new ArraySchema<string>(); // các game đã chọn (còn thiếu thì random)
   @type("string") roomCode: string = "";
 
   // Kích thước sàn
